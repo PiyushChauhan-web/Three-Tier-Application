@@ -1,13 +1,15 @@
 services:
   db:
     container_name: mysql-container
-    image: mysql:8.0.40-oraclelinux9
+    image: mysql-image
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: mysql123
       MYSQL_DATABASE: school
     volumes:
       - mysql-data:/var/lib/mysql
+    networks:
+      - three_tier_network
     ports:
       - "3306:3306"
     healthcheck:
@@ -29,6 +31,8 @@ services:
       user: root
       password: mysql123
       database: school
+    networks:
+      - three_tier_network
     depends_on:
       db:
         condition: service_healthy
@@ -43,6 +47,8 @@ services:
     restart: always
     ports:
       - "80:80"
+    networks:
+      - three_tier_network
     depends_on:
       backend:
         condition: service_started
@@ -51,4 +57,8 @@ services:
 
 volumes:
   mysql-data:
+
+networks:
+  three_tier_network:
+    driver: bridge
 
